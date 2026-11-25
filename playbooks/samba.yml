@@ -1,0 +1,66 @@
+---
+- name: Instalace a konfigurace Samba serveru
+  hosts: ori
+  become: true
+  tasks:
+    - name: Nainstalovat balicek samba
+      ansible.builtin.dnf:
+        name: samba
+        state: present
+
+    - name: Vytvorit uzivatele pouze pro Sambu (bez home a bez shellu)
+      ansible.builtin.user:
+        name: "{{ samba_user }}"
+        create_home: false
+        shell: /sbin/nologin
+        state: present
+
+    - name: Vytvorit sdilene adresare
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ samba_user }}"
+        group: "{{ samba_user }}"
+        mode: "0755"
+      loop: "{{ samba_shares }}"
+
+    - name: Vygenerovat konfiguraci smb.conf z Jinja2 sablony
+      ansible.builtin.template:
+        src: smb.conf.j2
+        dest: /etc/samba/smb.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restartovat Sambu
+
+    - name: Povolit SELinux boolean pro zapis do sdilenych slozek Samby
+      ansible.posix.seboolean:
+        name: samba_export_all_rw
+        state: true
+        persistent: true
+
+    - name: Otevrit firewall pro Sambu ze site TUL (IPv4)
+      ansible.posix.firewalld:
+        rich_rule: 'rule family="ipv4" source address="{{ samba_tul_ipv4 }}" service name="samba" accept'
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Otevrit firewall pro Sambu ze site TUL (IPv6)
+      ansible.posix.firewalld:
+        rich_rule: 'rule family="ipv6" source address="{{ samba_tul_ipv6 }}" service name="samba" accept'
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Povolit a spustit sluzbu smb
+      ansible.builtin.service:
+        name: smb
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restartovat Sambu
+      ansible.builtin.service:
+        name: smb
+        state: restarted

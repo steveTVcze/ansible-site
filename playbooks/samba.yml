@@ -39,16 +39,26 @@
         state: true
         persistent: true
 
-    - name: Otevrit firewall pro Sambu ze site TUL (IPv4)
+    - name: Odebrat stare firewall pravidlo pro Sambu ze zony public (IPv4)
       ansible.posix.firewalld:
+        zone: public
         rich_rule: 'rule family="ipv4" source address="{{ samba_tul_ipv4 }}" service name="samba" accept'
         permanent: true
         immediate: true
-        state: enabled
+        state: disabled
 
-    - name: Otevrit firewall pro Sambu ze site TUL (IPv6)
+    - name: Odebrat stare firewall pravidlo pro Sambu ze zony public (IPv6)
       ansible.posix.firewalld:
+        zone: public
         rich_rule: 'rule family="ipv6" source address="{{ samba_tul_ipv6 }}" service name="samba" accept'
+        permanent: true
+        immediate: true
+        state: disabled
+
+    - name: Povolit sluzbu samba v zone home
+      ansible.posix.firewalld:
+        zone: "{{ samba_firewall_zone }}"
+        service: samba
         permanent: true
         immediate: true
         state: enabled

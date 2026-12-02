@@ -1,0 +1,22 @@
+---
+- name: Instalace a konfigurace NFS klienta
+  hosts: ori
+  become: true
+  tasks:
+    - name: Nainstalovat balicek nfs-utils pro NFS klienta
+      ansible.builtin.dnf:
+        name: nfs-utils
+        state: present
+
+    - name: Vytvorit lokalni adresar pro pripojeni NFS kolegy
+      ansible.builtin.file:
+        path: "{{ nfs_client_mount_dir }}"
+        state: directory
+
+    - name: Pripojit sdileny NFS adresar ze serveru kolegy
+      ansible.posix.mount:
+        src: "{{ nfs_peer_server }}:{{ nfs_peer_export_dir }}"
+        path: "{{ nfs_client_mount_dir }}"
+        fstype: nfs
+        opts: defaults,_netdev
+        state: mounted

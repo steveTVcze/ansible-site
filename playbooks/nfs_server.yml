@@ -1,0 +1,53 @@
+---
+- name: Instalace a konfigurace NFS serveru
+  hosts: ori
+  become: true
+  tasks:
+    - name: Nainstalovat balicek nfs-utils pro NFS server
+      ansible.builtin.dnf:
+        name: nfs-utils
+        state: present
+
+    - name: Vytvorit sdileny adresar pro NFS
+      ansible.builtin.file:
+        path: "{{ nfs_export_dir }}"
+        state: directory
+        owner: stepanzakouril
+        group: stepanzakouril
+        mode: "0777"
+
+    - name: Vygenerovat konfiguraci /etc/exports z Jinja2 sablony
+      ansible.builtin.template:
+        src: exports.j2
+        dest: /etc/exports
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reloadovat NFS exporty
+
+    - name: Povolit SELinux boolean pro zapis do NFS sdileni
+      ansible.posix.seboolean:
+        name: nfs_export_all_rw
+        state: true
+        persistent: true
+
+    - name: Povolit NFS sluzby ve firewallu v zone home
+      ansible.posix.firewalld:
+        zone: "{{ nfs_firewall_zone }}"
+        service: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop: "{{ nfs_firewall_services }}"
+
+    - name: Povolit a spustit sluzbu nfs-server
+      ansible.builtin.service:
+        name: nfs-server
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reloadovat NFS exporty
+      ansible.builtin.command:
+        cmd: exportfs -ra
+      changed_when: true

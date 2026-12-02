@@ -1,0 +1,10 @@
+---
+docker_repo_dest: "/etc/yum.repos.d/docker-ce.repo"
+docker_prereq_packages:
+  - dnf-plugins-core
+docker_packages:
+  - "docker-{{ docker_edition }}"
+  - "docker-{{ docker_edition }}-cli"
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin

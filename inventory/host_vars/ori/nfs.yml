@@ -1,0 +1,15 @@
+---
+nfs_export_dir: "/srv/nfs/shared"
+nfs_firewall_zone: "home"
+nfs_firewall_services:
+  - nfs
+  - mountd
+  - rpc-bind
+
+nfs_allowed_clients:
+  - "127.0.0.1"
+  - "2001:718:1c01:21:250:56ff:fe8e:3c64"
+
+nfs_peer_server: "bojec.nti.tul.cz"
+nfs_peer_export_dir: "/srv/nfs/shared"
+nfs_client_mount_dir: "/mnt/nfs_kolega"

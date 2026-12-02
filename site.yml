@@ -6,3 +6,5 @@
 - import_playbook: playbooks/cowsay.yml
 - import_playbook: playbooks/users.yml
 - import_playbook: playbooks/samba.yml
+- import_playbook: playbooks/nfs_server.yml
+- import_playbook: playbooks/nfs_client.yml

@@ -1,0 +1,6 @@
+---
+docker_edition: "ce"
+docker_repo_url: "https://download.docker.com/linux/rhel/docker-ce.repo"
+docker_service_state: "started"
+docker_service_enabled: true
+docker_users: []

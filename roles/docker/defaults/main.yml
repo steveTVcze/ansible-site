@@ -1,6 +1,12 @@
 ---
-docker_edition: "ce"
-docker_repo_url: "https://download.docker.com/linux/rhel/docker-ce.repo"
+docker_repo_channel: "stable"
+docker_gpg_key_url: "https://download.docker.com/linux/centos/gpg"
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
 docker_service_state: "started"
 docker_service_enabled: true
 docker_users: []

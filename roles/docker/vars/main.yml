@@ -1,10 +1,15 @@
 ---
-docker_repo_dest: "/etc/yum.repos.d/docker-ce.repo"
-docker_prereq_packages:
-  - dnf-plugins-core
-docker_packages:
-  - "docker-{{ docker_edition }}"
-  - "docker-{{ docker_edition }}-cli"
-  - containerd.io
-  - docker-buildx-plugin
-  - docker-compose-plugin
+docker_service_name: "docker"
+docker_group_name: "docker"
+docker_repo_baseurl: "https://download.docker.com/linux/centos/{{ ansible_facts['distribution_major_version'] }}/$basearch/{{ docker_repo_channel }}"
+docker_conflicting_packages:
+  - docker
+  - docker-client
+  - docker-client-latest
+  - docker-common
+  - docker-latest
+  - docker-latest-logrotate
+  - docker-logrotate
+  - docker-engine
+  - podman-docker
+  - runc

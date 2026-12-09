@@ -1,0 +1,8 @@
+---
+docker_users:
+  - stepanzakouril
+
+docker_firewall_zone: "home"
+docker_test_container_name: "hello-web"
+docker_test_container_image: "nginxdemos/hello"
+docker_test_host_port: 8080

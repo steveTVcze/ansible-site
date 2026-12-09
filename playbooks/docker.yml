@@ -1,0 +1,26 @@
+---
+- name: Instalace Docker Engine a spusteni testovaciho kontejneru
+  hosts: ori
+  become: true
+
+  roles:
+    - docker
+
+  tasks:
+    - name: Povolit port 8080/tcp ve firewallu pro TUL (zona home)
+      ansible.posix.firewalld:
+        zone: "{{ docker_firewall_zone }}"
+        port: "{{ docker_test_host_port }}/tcp"
+        permanent: true
+        immediate: true
+        state: enabled
+
+    - name: Spustit testovaci webovy kontejner nginxdemos/hello
+      community.docker.docker_container:
+        name: "{{ docker_test_container_name }}"
+        image: "{{ docker_test_container_image }}"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "0.0.0.0:{{ docker_test_host_port }}:80"
+          - "[::]:{{ docker_test_host_port }}:80"

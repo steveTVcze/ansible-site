@@ -8,3 +8,4 @@
 - import_playbook: playbooks/samba.yml
 - import_playbook: playbooks/nfs_server.yml
 - import_playbook: playbooks/nfs_client.yml
+- import_playbook: playbooks/docker.yml
